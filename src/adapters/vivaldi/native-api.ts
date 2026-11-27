@@ -35,6 +35,7 @@ export interface NativeApi {
       active: false;
       index: number;
       invokedBy: string;
+      workspaceId?: number;
       vivExtData: string;
     }): Promise<NativeTab>;
     update(id: number, options: { vivExtData: string }): Promise<NativeTab>;
@@ -45,9 +46,10 @@ export interface NativeApi {
       tabIds: number[];
       target: number | string;
       windowId: number;
+      workspaceId?: number | string;
       tweaks: string[];
       debug: string;
-    }): Promise<{ group?: string }>;
+    }): Promise<{ group?: string; success?: boolean; message?: string }>;
     setGroupProperties(options: {
       groupExtId: string;
       groupTitle?: string;

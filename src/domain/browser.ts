@@ -35,13 +35,28 @@ export interface Tab {
   active: boolean;
   pinned: boolean;
   loaded: boolean;
+  workspaceId?: number;
   group?: Group;
   ownership?: Ownership;
 }
 export interface GroupWithTabs extends Group {
   tabIds: number[];
 }
+export interface Workspace {
+  id: number;
+  name: string;
+  activeWindowId?: number;
+}
+export interface Workspaces {
+  list(): Workspace[];
+  create(name: string): Promise<number>;
+  rename(id: number, name: string): Promise<void>;
+  switchTo(windowId: number, id: number): Promise<void>;
+  move(windowId: number, tabIds: number[], id: number): Promise<void>;
+  deleteEmpty(windowId: number, id: number): Promise<void>;
+}
 export interface Browser {
+  readonly workspaces?: Workspaces;
   readonly limits: { minGroupSize: number; maxTabNameLength?: number };
   windows(): Promise<BrowserWindow[]>;
   tabs(windowId: number): Promise<Tab[]>;

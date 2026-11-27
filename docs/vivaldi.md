@@ -91,6 +91,31 @@ try the checkbox method in the intended session. The CLI does not restart the
 browser or change its settings. Keep debugging access local and disable it when
 no longer needed.
 
+## Manage Workspaces
+
+Enable Workspaces in Vivaldi and keep a normal browser window open. Use
+`workspace list` to get IDs and see tab membership for the selected window.
+Add `--window ID` when more than one window is open.
+
+```sh
+browser-tabs workspace list
+browser-tabs workspace create "Research"
+browser-tabs workspace rename WORKSPACE_ID "Project research"
+browser-tabs workspace move WORKSPACE_ID --tabs TAB_ID,TAB_ID
+browser-tabs workspace switch WORKSPACE_ID
+browser-tabs workspace move 0 --tabs TAB_ID,TAB_ID
+browser-tabs workspace switch 0
+browser-tabs workspace delete WORKSPACE_ID
+```
+
+ID `0` refers to the main window outside any named Workspace. Creation leaves
+the current Workspace selected. Move all tabs out and switch away before
+deleting a Workspace. A single tab or multiple tabs can be moved by ID.
+
+These commands use Vivaldi's private browser UI and tab APIs. If a Vivaldi
+update changes those interfaces, rerun a disposable-profile smoke test before
+using the commands on your regular profile.
+
 # How to develop the Vivaldi adapter
 
 This section is for contributors implementing or testing the adapter. It is not

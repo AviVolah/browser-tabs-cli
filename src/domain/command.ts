@@ -3,6 +3,22 @@ import type { Plan } from "./plan.js";
 type WindowTarget = { windowId?: number };
 export type Command =
   | { type: "windows" }
+  | ({ type: "workspace.list" } & WindowTarget)
+  | ({ type: "workspace.create"; name: string } & WindowTarget)
+  | ({
+      type: "workspace.rename";
+      workspaceId: number;
+      name: string;
+    } & WindowTarget)
+  | ({
+      type: "workspace.switch" | "workspace.delete";
+      workspaceId: number;
+    } & WindowTarget)
+  | ({
+      type: "workspace.move";
+      workspaceId: number;
+      tabIds: number[];
+    } & WindowTarget)
   | ({ type: "tabs" | "groups" } & WindowTarget)
   | ({ type: "tab.open"; url: string; name?: string } & WindowTarget)
   | ({ type: "tab.rename"; tabId: number; name: string } & WindowTarget)

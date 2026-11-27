@@ -4,6 +4,7 @@ import {
   type Color,
   type Ownership,
   type Tab,
+  type Workspaces,
 } from "../../domain/browser.js";
 import {
   metadata,
@@ -34,6 +35,7 @@ function toTab(tab: NativeTab): Tab {
     active: Boolean(tab.active),
     pinned: Boolean(tab.pinned),
     loaded: tab.status === "complete" && !tab.discarded,
+    ...(data.workspaceId ? { workspaceId: data.workspaceId } : {}),
     ...(data.group
       ? {
           group: {
@@ -60,7 +62,10 @@ function toTab(tab: NativeTab): Tab {
 }
 export class VivaldiBrowser implements Browser {
   readonly limits = { minGroupSize: 2, maxTabNameLength: 50 };
-  constructor(private readonly api: NativeApi) {}
+  constructor(
+    private readonly api: NativeApi,
+    readonly workspaces?: Workspaces,
+  ) {}
   async windows() {
     return (await this.api.windows.getAll()).map((window) => ({
       id: window.id,
@@ -98,22 +103,29 @@ export class VivaldiBrowser implements Browser {
       active: false,
       index: before.length,
       invokedBy: "mainStrip",
+      ...(data.workspaceId ? { workspaceId: data.workspaceId } : {}),
       vivExtData: JSON.stringify(data),
     });
     // Locked second-level tabs can inherit the current stack even with group: "".
     const placed = await this.api.tabs.get(created.id);
-    if (metadata(placed).group || placed.index !== before.length)
+    if (
+      metadata(placed).group ||
+      (metadata(placed).workspaceId ?? 0) !== data.workspaceId ||
+      placed.index !== before.length
+    )
       await this.api.stacks.move({
         windowId,
         tabIds: [created.id],
         target: "last",
         tweaks: ["untile", "ungroup"],
+        ...(data.workspaceId ? { workspaceId: data.workspaceId } : {}),
         debug: "BrowserTabs.open",
       });
     const actual = toTab(await this.api.tabs.get(created.id));
     if (
       actual.windowId !== windowId ||
       actual.group ||
+      (actual.workspaceId ?? 0) !== data.workspaceId ||
       (ownership &&
         JSON.stringify(actual.ownership) !== JSON.stringify(ownership))
     )
@@ -149,7 +161,7 @@ export class VivaldiBrowser implements Browser {
       windowId,
       tabIds: ids,
       target: ids[0]!,
-      tweaks: ["do-not-reparent", "create-new-group", "target-is-tab"],
+      tweaks: ["do-not-reparent", "create-new-group"],
       debug: "BrowserTabs.createGroup",
     });
     if (!result.group) throw new Error("Vivaldi did not create a stack.");
@@ -211,7 +223,7 @@ export class VivaldiBrowser implements Browser {
       windowId,
       tabIds: moving,
       target: reference,
-      tweaks: ["target-is-tab", "below", "strip-down"],
+      tweaks: ["below", "strip-down"],
       debug: "BrowserTabs.moveToGroup",
     });
     if (

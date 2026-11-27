@@ -3,8 +3,10 @@ import { connectVivaldi } from "./vivaldi/connection.js";
 export function connect(
   browser: string,
   endpoint: string,
+  workspaceUi = false,
 ): Promise<Connection> {
-  if (browser === "vivaldi") return connectVivaldi(endpoint);
+  if (browser === "vivaldi")
+    return connectVivaldi(endpoint, undefined, workspaceUi);
   throw new Error(
     `Unsupported browser: ${browser}. Available adapter: vivaldi.`,
   );

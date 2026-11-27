@@ -10,12 +10,20 @@ export function statusCode(data: unknown): number {
 }
 export async function run(
   argv: string[],
-  connect: (browser: string, endpoint: string) => Promise<Connection>,
+  connect: (
+    browser: string,
+    endpoint: string,
+    workspaceUi?: boolean,
+  ) => Promise<Connection>,
 ) {
   const input = parse(argv);
   if (input.kind === "help") return { text: help, exitCode: 0 };
   if (input.kind === "validate") return { data: { valid: true }, exitCode: 0 };
-  const connection = await connect(input.browser, input.endpoint);
+  const connection = await connect(
+    input.browser,
+    input.endpoint,
+    input.command.type.startsWith("workspace."),
+  );
   try {
     const result = await connection.execute(input.command);
     const data = input.doctor

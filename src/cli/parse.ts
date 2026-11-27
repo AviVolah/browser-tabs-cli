@@ -66,6 +66,41 @@ export function parse(argv: string[]): Input {
     command = { type: "windows" };
   } else
     switch (`${words[0]} ${words[1]}`) {
+      case "workspace list":
+        check(0, ["window"]);
+        command = { type: "workspace.list", ...target };
+        break;
+      case "workspace create":
+        check(1, ["window"]);
+        command = { type: "workspace.create", ...target, name: arg(0) };
+        break;
+      case "workspace rename":
+        check(2, ["window"]);
+        command = {
+          type: "workspace.rename",
+          ...target,
+          workspaceId: id(arg(0)),
+          name: arg(1),
+        };
+        break;
+      case "workspace switch":
+      case "workspace delete":
+        check(1, ["window"]);
+        command = {
+          type: words[1] === "switch" ? "workspace.switch" : "workspace.delete",
+          ...target,
+          workspaceId: id(arg(0)),
+        };
+        break;
+      case "workspace move":
+        check(1, ["window", "tabs"]);
+        command = {
+          type: "workspace.move",
+          ...target,
+          workspaceId: id(arg(0)),
+          tabIds: ids(values.tabs),
+        };
+        break;
       case "tab list":
         check(0, ["window"]);
         command = { type: "tabs", ...target };

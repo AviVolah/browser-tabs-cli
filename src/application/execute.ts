@@ -15,7 +15,50 @@ export async function execute(
       command.verifyAfterMs,
     );
   const windowId = await selectWindow(browser, command.windowId);
+  const workspaces = () => {
+    if (!browser.workspaces)
+      throw new Error("Native workspaces are unavailable.");
+    return browser.workspaces;
+  };
   switch (command.type) {
+    case "workspace.list": {
+      const tabs = await browser.tabs(windowId);
+      const workspaceList = workspaces().list();
+      return [
+        {
+          id: 0,
+          name: "Main window",
+          ...(workspaceList.some(
+            (workspace) => workspace.activeWindowId === windowId,
+          )
+            ? {}
+            : { activeWindowId: windowId }),
+        },
+        ...workspaceList,
+      ].map((workspace) => ({
+        ...workspace,
+        tabIds: tabs
+          .filter((tab) => (tab.workspaceId ?? 0) === workspace.id)
+          .map((tab) => tab.id),
+      }));
+    }
+    case "workspace.create":
+      return {
+        id: await workspaces().create(command.name),
+        name: command.name,
+      };
+    case "workspace.rename":
+      await workspaces().rename(command.workspaceId, command.name);
+      return { id: command.workspaceId, name: command.name };
+    case "workspace.switch":
+      await workspaces().switchTo(windowId, command.workspaceId);
+      return { windowId, workspaceId: command.workspaceId };
+    case "workspace.move":
+      await workspaces().move(windowId, command.tabIds, command.workspaceId);
+      return { workspaceId: command.workspaceId, moved: command.tabIds };
+    case "workspace.delete":
+      await workspaces().deleteEmpty(windowId, command.workspaceId);
+      return { deleted: command.workspaceId };
     case "tabs":
       return browser.tabs(windowId);
     case "groups":

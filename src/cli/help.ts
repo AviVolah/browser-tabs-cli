@@ -12,11 +12,18 @@ export const help = `browser-tabs [--browser vivaldi] [--cdp auto|port|url] <com
   group rename ID TITLE [--window ID]
   group color ID COLOR [--window ID]
   group move ID --tabs ID,ID [--window ID]
+  workspace list [--window ID]
+  workspace create NAME [--window ID]
+  workspace rename ID NAME [--window ID]
+  workspace switch ID [--window ID]
+  workspace move ID --tabs ID,ID [--window ID]
+  workspace delete ID [--window ID]             Delete an empty workspace only
   batch validate FILE                           Validate JSON without a browser
   batch open FILE [--verify-after-seconds SECONDS] [--window ID]      Open, name, group, and color
   batch verify FILE [--verify-after-seconds SECONDS] [--window ID]
   batch close ID [--window ID]
 
+Workspace ID 0 selects the main window for workspace switch and move.
 One open window is selected automatically. Multiple windows require an ID.
 Opening a batch or group skips post-open verification by default.
 --verify-after-seconds waits 0 to 300 seconds after opening, then verifies once.

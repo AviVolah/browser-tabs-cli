@@ -10,6 +10,7 @@ const origin = "chrome-extension://mpognobbkildjkofajifpdfhcoklimli/";
 export async function connectVivaldi(
   endpoint: string,
   runtimeFile = new URL("./vivaldi-runtime.js", import.meta.url),
+  workspaceUi = false,
 ): Promise<Connection> {
   const source = await readFile(runtimeFile, "utf8");
   const cdp = await CdpClient.connect(
@@ -19,8 +20,10 @@ export async function connectVivaldi(
     const { targetInfos } = await cdp.request<{
       targetInfos: { targetId: string; type: string; url: string }[];
     }>("Target.getTargets", { filter: [{}] });
-    for (const target of targetInfos.filter((candidate) =>
-      candidate.url.startsWith(origin),
+    for (const target of targetInfos.filter(
+      (candidate) =>
+        candidate.url.startsWith(origin) &&
+        (!workspaceUi || new URL(candidate.url).pathname === "/main.html"),
     )) {
       let sessionId: string | undefined;
       try {
@@ -72,7 +75,9 @@ export async function connectVivaldi(
           .catch(() => undefined);
     }
     throw new Error(
-      "CDP is reachable, but Vivaldi's privileged UI is unavailable. No tabs were changed. See docs/vivaldi.md.",
+      workspaceUi
+        ? "Open a normal Vivaldi window to use Workspace commands."
+        : "CDP is reachable, but Vivaldi's privileged UI is unavailable. No tabs were changed. See docs/vivaldi.md.",
     );
   } catch (error) {
     cdp.close();

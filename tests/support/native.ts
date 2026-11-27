@@ -69,13 +69,9 @@ export class FakeNative implements NativeApi {
         ? ""
         : creating
           ? `group-${++this.nextGroup}`
-          : options.tweaks.includes("target-is-tab")
-            ? metadata(
-                this.rows.find(
-                  (tab) => metadata(tab).ext_id === options.target,
-                )!,
-              ).group!
-            : String(options.target);
+          : metadata(
+              this.rows.find((tab) => metadata(tab).ext_id === options.target)!,
+            ).group!;
       const properties = this.rows.find((tab) => metadata(tab).group === group);
       for (const id of options.tabIds)
         this.patch(id, {

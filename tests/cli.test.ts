@@ -3,6 +3,7 @@ import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { parse } from "../src/cli/parse.js";
 import { run, statusCode } from "../src/cli/run.js";
 import { parsePlan } from "../src/domain/validation.js";
@@ -137,8 +138,9 @@ test("exit codes distinguish mismatches and pages still loading", () => {
   assert.equal(statusCode({ verified: true, ready: false }), 2);
 });
 test("batch open and verify preserve an optional verification delay", () => {
-  const file = new URL("../tab-batch-schema/example.json", import.meta.url)
-    .pathname;
+  const file = fileURLToPath(
+    new URL("../tab-batch-schema/example.json", import.meta.url),
+  );
   for (const action of ["open", "verify"]) {
     for (const [args, expected] of [
       [[], undefined],
