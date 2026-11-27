@@ -1,0 +1,47 @@
+docs/vivaldi.md
+  s_0314a2263bed7b::t_25e46f3c15dbbb 94-118
+src/adapters/connect.ts
+  s_0314a2263bed7b::t_a21d229c9e88d8 6,8-9
+src/adapters/vivaldi/browser.ts
+  s_0314a2263bed7b::t_c59026611ee181 7,38,65-68,106,111-115,121,128,164,226
+src/adapters/vivaldi/connection.ts
+  s_0314a2263bed7b::t_4e472ceb33877a 13,23-26,78-80
+src/adapters/vivaldi/native-api.ts
+  s_0314a2263bed7b::t_a118191bdaf051 38,49,52
+src/adapters/vivaldi/runtime.ts
+  s_0314a2263bed7b::t_49df40d68db7af 5,12-16,18-21
+src/adapters/vivaldi/workspaces.ts
+  s_0314a2263bed7b::t_efff6a85df7761 1-174
+src/application/execute.ts
+  s_0314a2263bed7b::t_7fdf1b8bcbb826 18-22,24-61
+src/cli/help.ts
+  s_0314a2263bed7b::t_a064f06cc1869d 15-20,26
+src/cli/parse.ts
+  s_0314a2263bed7b::t_41c7dc97e788bd 69-103
+src/cli/run.ts
+  s_0314a2263bed7b::t_ac752d8be7aa08 13-17,22-26
+src/domain/browser.ts
+  s_0314a2263bed7b::t_1ac23cfd760cb7 38,45-57,59
+src/domain/command.ts
+  s_0314a2263bed7b::t_3e82feedd7261f 6-21
+tests/cli.test.ts
+  s_0314a2263bed7b::t_53e801dafcbd2d 6,141-143
+tests/support/native.ts
+  s_0314a2263bed7b::t_f93f804e884fd6 72-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "0d92e28e651d8bc97c990e79642c21041930e610",
+  "prompts": {},
+  "sessions": {
+    "s_0314a2263bed7b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a205ee-d988-70b3-8e9e-ba8fa5de0cb2",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Avi Volah <99116185+AviVolah@users.noreply.github.com>"
+    }
+  }
+}
