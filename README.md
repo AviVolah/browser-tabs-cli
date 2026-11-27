@@ -150,12 +150,14 @@ from the JSON returned by `windows`, `tab list`, or `group list`.
 
 ### Tabs
 
-| Command                                    | Operation                                                                  |
-| ------------------------------------------ | -------------------------------------------------------------------------- |
-| `tab list [--window ID]`                   | List URLs, page titles, custom names, loading state, groups, and ownership |
-| `tab open URL [--name NAME] [--window ID]` | Open a background tab at the top level                                     |
-| `tab rename ID NAME [--window ID]`         | Set a visible native tab name                                              |
-| `tab close --tabs ID,ID [--window ID]`     | Close exactly the selected tabs                                            |
+| Command                                        | Operation                                                                  |
+| ---------------------------------------------- | -------------------------------------------------------------------------- |
+| `tab list [--window ID]`                       | List URLs, page titles, custom names, loading state, groups, and ownership |
+| `tab read --tab ID [--window ID]`              | Read the title, URL, and visible text of an already-loaded Vivaldi tab     |
+| `tab read --tabs ID,ID [--wake] [--window ID]` | Read tabs sequentially, optionally waking sleeping tabs in the background  |
+| `tab open URL [--name NAME] [--window ID]`     | Open a background tab at the top level                                     |
+| `tab rename ID NAME [--window ID]`             | Set a visible native tab name                                              |
+| `tab close --tabs ID,ID [--window ID]`         | Close exactly the selected tabs                                            |
 
 ### Groups and stacks
 

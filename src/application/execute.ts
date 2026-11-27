@@ -21,6 +21,18 @@ export async function execute(
     return browser.workspaces;
   };
   switch (command.type) {
+    case "tab.read":
+      if (!browser.readTab) throw new Error("Tab reading is unavailable.");
+      return browser.readTab(windowId, command.tabId, command.wake);
+    case "tab.readMany": {
+      if (command.wake)
+        throw new Error("Wake batches require CLI orchestration.");
+      if (!browser.readTab) throw new Error("Tab reading is unavailable.");
+      const results = [];
+      for (const tabId of command.tabIds)
+        results.push(await browser.readTab(windowId, tabId));
+      return results;
+    }
     case "workspace.list": {
       const tabs = await browser.tabs(windowId);
       const workspaceList = workspaces().list();

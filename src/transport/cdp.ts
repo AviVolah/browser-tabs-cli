@@ -108,8 +108,9 @@ export class CdpClient {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(
-          new Error(
+          new DOMException(
             "CDP request timed out. Inspect partial changes before retrying.",
+            "TimeoutError",
           ),
         );
       }, timeoutMs);

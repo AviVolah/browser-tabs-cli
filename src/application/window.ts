@@ -1,6 +1,6 @@
 import type { Browser } from "../domain/browser.js";
 export async function selectWindow(
-  browser: Browser,
+  browser: Pick<Browser, "windows">,
   requested?: number,
 ): Promise<number> {
   const windows = await browser.windows();

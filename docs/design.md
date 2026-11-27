@@ -4,8 +4,9 @@
 
 The input is an explicit set of URLs, names, and groups. The output is that state
 in an existing visible browser window. The tool does not decide which sources to
-read or how to classify them. It does not automate page content, take screenshots,
-or launch a browser engine. Those responsibilities belong to other tools.
+read or how to classify them. An explicit `tab read` request can retrieve
+bounded visible text from the main document of an already-loaded Vivaldi tab.
+An explicit `--wake` batch can load sleeping tabs sequentially before reading.
 
 The public entry point is `browser-tabs`. Browser metadata identifies the tabs
 owned by each batch, so retries reuse only those tabs.
@@ -183,8 +184,9 @@ cause verification to fail. Existing order may shift as new tabs are inserted.
 
 The CLI reads `DevToolsActivePort` for discovery but never edits profile files or
 restarts a browser. It accepts only local endpoints and only evaluates its runtime
-in the known Vivaldi UI origin. If privileged APIs are unavailable it stops;
-it never falls back to injecting management code into a website.
+in the known Vivaldi UI origin. Tab management uses native browser APIs.
+For `tab read`, the runtime uses Vivaldi's scripting API to run a fixed DOM
+read in the selected tab's main frame, subject to Vivaldi's page permissions.
 
 ## Compatibility
 

@@ -32,6 +32,8 @@ export function parse(argv: string[]): Input {
       window: { type: "string" },
       name: { type: "string" },
       tabs: { type: "string" },
+      tab: { type: "string" },
+      wake: { type: "boolean" },
       color: { type: "string" },
       batch: { type: "string" },
       "verify-after-seconds": { type: "string" },
@@ -104,6 +106,26 @@ export function parse(argv: string[]): Input {
       case "tab list":
         check(0, ["window"]);
         command = { type: "tabs", ...target };
+        break;
+      case "tab read":
+        check(0, ["tab", "tabs", "window", "wake"]);
+        if (values.tabs !== undefined) {
+          if (values.tab !== undefined)
+            throw new Error("Use either --tab or --tabs.");
+          command = {
+            type: "tab.readMany",
+            ...target,
+            tabIds: ids(values.tabs),
+            ...(values.wake ? { wake: true } : {}),
+          };
+          break;
+        }
+        if (values.wake) throw new Error("--wake requires --tabs.");
+        command = {
+          type: "tab.read",
+          ...target,
+          tabId: id(text(values.tab, "--tab")),
+        };
         break;
       case "group list":
         check(0, ["window"]);

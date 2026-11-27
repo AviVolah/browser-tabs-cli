@@ -20,15 +20,21 @@ export interface NativeTab {
   pinned?: boolean;
   status?: string;
   discarded?: boolean;
+  frozen?: boolean;
   vivExtData?: string;
 }
 export interface NativeApi {
+  readPage?(
+    id: number,
+    url: string,
+  ): Promise<{ text: string; truncated: boolean }>;
   windows: {
     getAll(): Promise<{ id: number; focused?: boolean; incognito?: boolean }[]>;
   };
   tabs: {
     query(options: { windowId: number }): Promise<NativeTab[]>;
     get(id: number): Promise<NativeTab>;
+    reload?(id: number): Promise<void>;
     create(options: {
       windowId: number;
       url: string;

@@ -56,6 +56,11 @@ export interface Workspaces {
   deleteEmpty(windowId: number, id: number): Promise<void>;
 }
 export interface Browser {
+  readTab?(
+    windowId: number,
+    tabId: number,
+    wake?: boolean,
+  ): Promise<TabReadResult>;
   readonly workspaces?: Workspaces;
   readonly limits: { minGroupSize: number; maxTabNameLength?: number };
   windows(): Promise<BrowserWindow[]>;
@@ -80,6 +85,17 @@ export interface Browser {
     groupId: string,
   ): Promise<void>;
 }
+export type TabReadResult = {
+  status?: "success" | "timeout" | "failure";
+  stopBatch?: true;
+  tabId: number;
+  windowId: number;
+  title?: string;
+  url?: string;
+} & (
+  | { readable: true; text: string; truncated: boolean }
+  | { readable: false; reason: string }
+);
 export function groupsFromTabs(tabs: Tab[]): GroupWithTabs[] {
   const groups = new Map<string, GroupWithTabs>();
   for (const tab of tabs) {

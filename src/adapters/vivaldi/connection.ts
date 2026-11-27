@@ -54,7 +54,13 @@ export async function connectVivaldi(
                   returnByValue: true,
                 },
                 attached,
-                Math.max(60_000, verifyAfterMs + 30_000),
+                Math.max(
+                  60_000,
+                  verifyAfterMs + 30_000,
+                  command.type === "tab.readMany"
+                    ? command.tabIds.length * 5_000 + 30_000
+                    : 0,
+                ),
               );
               if (result.exceptionDetails)
                 throw new Error(

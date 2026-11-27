@@ -4,6 +4,7 @@ import {
   type Color,
   type Ownership,
   type Tab,
+  type TabReadResult,
   type Workspaces,
 } from "../../domain/browser.js";
 import {
@@ -75,6 +76,129 @@ export class VivaldiBrowser implements Browser {
   }
   async tabs(windowId: number) {
     return (await this.api.tabs.query({ windowId })).map(toTab);
+  }
+  async readTab(
+    windowId: number,
+    tabId: number,
+    wake?: boolean,
+  ): Promise<TabReadResult> {
+    const identity = { windowId, tabId };
+    let tab = await this.api.tabs.get(tabId).catch(() => undefined);
+    if (!tab)
+      return {
+        ...identity,
+        readable: false,
+        reason: "Native tab is unavailable.",
+      };
+    if (tab.windowId !== windowId)
+      return {
+        ...identity,
+        readable: false,
+        reason: "Tab belongs to another window.",
+      };
+
+    if (
+      wake &&
+      (tab.discarded ||
+        tab.frozen ||
+        tab.status !== "complete" ||
+        tab.pendingUrl)
+    ) {
+      const url = tab.pendingUrl || tab.url;
+      if (!url || !/^https?:\/\//i.test(url))
+        return {
+          ...identity,
+          readable: false,
+          reason: "Tab URL is protected or unsupported.",
+        };
+      const deadline = Date.now() + 15_000;
+      if (tab.discarded || tab.frozen || tab.status === "unloaded") {
+        if (!this.api.tabs.reload)
+          return {
+            ...identity,
+            readable: false,
+            reason: "Background reload is unavailable.",
+          };
+        try {
+          await this.api.tabs.reload(tabId);
+        } catch (error) {
+          return {
+            ...identity,
+            title: tab.title,
+            url,
+            readable: false,
+            reason:
+              error instanceof Error
+                ? error.message
+                : "Background reload failed.",
+          };
+        }
+      }
+      for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        tab = await this.api.tabs.get(tabId);
+        if (tab.windowId !== windowId)
+          throw new Error("Tab moved during loading.");
+        if (
+          !tab.discarded &&
+          !tab.frozen &&
+          tab.status === "complete" &&
+          !tab.pendingUrl
+        )
+          break;
+        if (Date.now() >= deadline)
+          return {
+            ...identity,
+            readable: false,
+            status: "timeout",
+            stopBatch: true,
+            reason: "Tab load timed out.",
+          };
+      }
+    }
+
+    const details = {
+      ...identity,
+      title: tab.title,
+      url: tab.url || tab.pendingUrl,
+    };
+    const unavailable = (reason: string): TabReadResult => ({
+      ...details,
+      readable: false,
+      reason,
+    });
+    if (tab.discarded) return unavailable("Tab is discarded or hibernating.");
+    if (tab.frozen) return unavailable("Tab is frozen or sleeping.");
+    if (tab.status !== "complete" || tab.pendingUrl)
+      return unavailable("Tab is not fully loaded.");
+    if (!tab.url || !/^https?:\/\//i.test(tab.url))
+      return unavailable("Tab URL is protected or unsupported.");
+    if (!this.api.readPage) return unavailable("Page reading is unavailable.");
+    try {
+      const page = await this.api.readPage(tabId, tab.url);
+      const current = await this.api.tabs.get(tabId);
+      if (
+        current.windowId !== windowId ||
+        current.url !== tab.url ||
+        current.pendingUrl
+      )
+        return unavailable("Tab moved or navigated during the read.");
+      return {
+        ...details,
+        title: current.title ?? tab.title,
+        readable: true,
+        ...page,
+      };
+    } catch (error) {
+      const result = unavailable(
+        error instanceof Error ? error.message : "Page text is unavailable.",
+      );
+      return wake &&
+        error instanceof DOMException &&
+        error.name === "TimeoutError"
+        ? { ...result, status: "timeout" }
+        : result;
+    }
   }
   private async selected(windowId: number, ids: number[]) {
     if (!ids.length || new Set(ids).size !== ids.length)

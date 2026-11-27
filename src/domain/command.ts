@@ -20,6 +20,8 @@ export type Command =
       tabIds: number[];
     } & WindowTarget)
   | ({ type: "tabs" | "groups" } & WindowTarget)
+  | ({ type: "tab.read"; tabId: number; wake?: boolean } & WindowTarget)
+  | ({ type: "tab.readMany"; tabIds: number[]; wake?: boolean } & WindowTarget)
   | ({ type: "tab.open"; url: string; name?: string } & WindowTarget)
   | ({ type: "tab.rename"; tabId: number; name: string } & WindowTarget)
   | ({ type: "tab.close"; tabIds: number[] } & WindowTarget)

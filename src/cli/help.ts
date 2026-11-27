@@ -3,6 +3,8 @@ export const help = `browser-tabs [--browser vivaldi] [--cdp auto|port|url] <com
   doctor                                        Check the existing browser connection
   windows                                       List open windows
   tab list [--window ID]                         List tabs and native group membership
+  tab read --tab ID [--window ID]                Read text from an already-loaded tab
+  tab read --tabs ID,ID [--wake] [--window ID]            Read tabs sequentially over one connection
   tab open URL [--name NAME] [--window ID]
   tab rename ID NAME [--window ID]
   tab close --tabs ID,ID [--window ID]

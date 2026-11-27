@@ -116,6 +116,41 @@ These commands use Vivaldi's private browser UI and tab APIs. If a Vivaldi
 update changes those interfaces, rerun a disposable-profile smoke test before
 using the commands on your regular profile.
 
+## Reading existing tabs
+
+Run `browser-tabs windows` and `browser-tabs tab list --window 42` to find
+the native window and tab IDs. You can omit `--window` when exactly one
+window is open. Read one tab with `browser-tabs tab read --tab 101 --window 42`.
+To limit CPU load and reuse one remote-debugging approval, pass a few IDs in
+one invocation. The CLI reads them sequentially over the same connection:
+
+```powershell
+browser-tabs tab read --tabs "101,102,103" --window 42
+```
+
+The JSON response contains a single result for `--tab` or an array in input
+order for `--tabs`. Vivaldi can prompt again on a later invocation.
+For a readable HTTP(S) page,
+`readable: true` includes `text` from the main document and a `truncated`
+flag. The text limit is 12,000 UTF-16 code units. For an unreadable tab,
+`readable: false` includes a `reason` and any available title and URL
+from the selected window. The command uses the existing Vivaldi connection
+and leaves tab activation, loading, and sleep state alone by default.
+
+Add `--wake` to `tab read --tabs` to load sleeping HTTP(S) tabs. The CLI
+validates every ID against the selected window before loading anything. It
+reloads sleeping tabs in the background without changing the selected tab,
+and waits for each tab to finish loading before reading it and moving on.
+Tabs that wake stay loaded. Reloading a frozen page can reset unsaved form
+input or other in-page state.
+
+Wake results include a per-tab `status` of `success`, `timeout`, or `failure`.
+If a load exceeds 15 seconds, the batch stops so subsequent loads cannot
+overlap it. The batch also stops if it loses track of a tab during loading
+or if a CDP request fails. The CLI retains completed
+results, marks remaining tabs as skipped failures, and exits with code 1
+if any tab failed or timed out. The batch uses one CDP connection throughout.
+
 # How to develop the Vivaldi adapter
 
 This section is for contributors implementing or testing the adapter. It is not
